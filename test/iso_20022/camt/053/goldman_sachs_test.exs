@@ -2,7 +2,7 @@ defmodule ISO20022.Camt053.GoldmanSachsTest do
   use ExUnit.Case, async: true
 
   alias ISO20022.Camt053
-  alias ISO20022.Camt053.{Account, Balance, Document, Entry, GroupHeader, Statement, TransactionDetails}
+  alias ISO20022.Camt053.{Document, TransactionDetails}
 
   @fixtures Path.expand("../../../fixtures", __DIR__)
 
@@ -22,8 +22,8 @@ defmodule ISO20022.Camt053.GoldmanSachsTest do
       assert %Document{} = doc
     end
 
-    test "has six statements", %{doc: doc} do
-      assert length(doc.statements) == 6
+    test "has seven statements (six EUR virtual tree plus USD escrow DDA)", %{doc: doc} do
+      assert length(doc.statements) == 7
     end
   end
 

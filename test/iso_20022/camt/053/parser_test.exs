@@ -10,7 +10,6 @@ defmodule ISO20022.Camt053.ParserTest do
     Entry,
     EntryDetails,
     GroupHeader,
-    Statement,
     TransactionDetails
   }
 
