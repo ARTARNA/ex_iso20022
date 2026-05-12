@@ -4,7 +4,7 @@ defmodule ISO20022 do
 
   Currently supported message types:
 
-  - `ISO20022.Camt053` — Bank to Customer Statement (camt.053.001.02 through .014)
+  - `ISO20022.Camt053` - Bank to Customer Statement (camt.053.001.02 through .014)
 
   ## Example
 

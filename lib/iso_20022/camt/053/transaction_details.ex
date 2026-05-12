@@ -5,9 +5,9 @@ defmodule ISO20022.Camt053.TransactionDetails do
   ## Remittance information
 
   `remittance_info` is one of:
-  - `{:unstructured, text}` — free-text string (max 140 chars, from `<Ustrd>`)
-  - `{:structured, %{ref: ..., ref_type: ..., creditor_ref: ...}}` — from `<Strd>`
-  - `nil` — no remittance info present
+  - `{:unstructured, text}` - free-text string (max 140 chars, from `<Ustrd>`)
+  - `{:structured, %{ref: ..., ref_type: ..., creditor_ref: ...}}` - from `<Strd>`
+  - `nil` - no remittance info present
 
   ## Related parties
 
@@ -61,7 +61,8 @@ defmodule ISO20022.Camt053.TransactionDetails do
           related_parties: map() | nil,
           related_agents: map() | nil,
           remittance_info: remittance_info(),
-          purpose: String.t() | nil
+          purpose: String.t() | nil,
+          additional_tx_info: String.t() | nil
         }
 
   defstruct [
@@ -72,6 +73,7 @@ defmodule ISO20022.Camt053.TransactionDetails do
     :related_parties,
     :related_agents,
     :remittance_info,
-    :purpose
+    :purpose,
+    :additional_tx_info
   ]
 end

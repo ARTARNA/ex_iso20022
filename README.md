@@ -84,10 +84,12 @@ The top-level struct returned by `parse/1`.
 |-------|------|-------------|
 | `id` | `String` | Statement identifier |
 | `electronic_seq_number` | `integer \| nil` | Sequence number for gap detection |
+| `legal_seq_number` | `integer \| nil` | Legal sequence number (present alongside electronic seq in some setups e.g. Goldman Sachs) |
 | `created_at` | `DateTime \| nil` | Statement generation time |
 | `from_to_date` | `map \| nil` | `%{from: DateTime, to: DateTime}` |
 | `account` | `Account` | Account identification |
 | `balances` | `[Balance]` | At least opening and closing booked balances |
+| `transactions_summary` | `map \| nil` | `%{total_entries, total_credit_entries, total_debit_entries}` (from `<TxsSummry>` when present) |
 | `entries` | `[Entry]` | Booked transactions |
 
 ### `ISO20022.Camt053.Account`
@@ -95,10 +97,12 @@ The top-level struct returned by `parse/1`.
 | Field | Type | Notes |
 |-------|------|-------|
 | `iban` | `String \| nil` | Present when account is IBAN-identified |
-| `other_id` | `String \| nil` | Present when account uses a non-IBAN scheme |
+| `other_id` | `String \| nil` | Present when account uses a non-IBAN scheme (common in US) |
 | `other_scheme` | `String \| nil` | Scheme code, e.g. `"BBAN"` |
+| `type` | `String \| nil` | Proprietary account type, e.g. `"VIRTUAL"`, `"VIRTUAL_SUSPENSE"`, `"IBDA_DDA"` |
 | `currency` | `String \| nil` | ISO 4217 alpha code, e.g. `"EUR"` |
 | `servicer_bic` | `String \| nil` | BIC of the account-servicing institution |
+| `servicer_name` | `String \| nil` | Name of the account-servicing institution |
 | `name` | `String \| nil` | Account name |
 
 ### `ISO20022.Camt053.Balance`
@@ -118,6 +122,7 @@ Balance type atoms:
 | Atom | ISO code | Meaning |
 |------|----------|---------|
 | `:opening_booked` | `OPBD` | Opening booked (mandatory) |
+| `:opening_available` | `OPAV` | Opening available (common in US/virtual account setups) |
 | `:closing_booked` | `CLBD` | Closing booked (mandatory) |
 | `:closing_available` | `CLAV` | Closing available |
 | `:interim_booked` | `ITBD` | Interim booked |

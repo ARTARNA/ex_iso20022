@@ -24,10 +24,10 @@ defmodule ISO20022.Camt053 do
   ## Return values
 
   - `{:ok, %ISO20022.Camt053.Document{}}` on success
-  - `{:error, {:parse_error, reason}}` — malformed XML
-  - `{:error, {:unsupported_version, namespace}}` — namespace not recognised as camt.053
-  - `{:error, {:missing_required_field, path}}` — mandatory element absent
-  - `{:error, {:invalid_amount | :invalid_date | :invalid_datetime, value, path}}` — bad value
+  - `{:error, {:parse_error, reason}}` - malformed XML
+  - `{:error, {:unsupported_version, namespace}}` - namespace not recognised as camt.053
+  - `{:error, {:missing_required_field, path}}` - mandatory element absent
+  - `{:error, {:invalid_amount | :invalid_date | :invalid_datetime, value, path}}` - bad value
 
   ## Struct hierarchy
 

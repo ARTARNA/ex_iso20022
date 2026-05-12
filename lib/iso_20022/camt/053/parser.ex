@@ -66,7 +66,7 @@ defmodule ISO20022.Camt053.Parser do
         :ok
 
       String.contains?(ns, "camt.053") ->
-        # Unknown minor version — attempt to parse anyway
+        # Unknown minor version, attempt to parse anyway
         :ok
 
       true ->
@@ -104,15 +104,30 @@ defmodule ISO20022.Camt053.Parser do
       {_, _, hdr_children} ->
         with {:ok, message_id} <- require_text(hdr_children, "MsgId", [:group_header, :message_id]),
              {:ok, created_at} <- require_datetime(hdr_children, "CreDtTm", [:group_header, :created_at]) do
-          pagination = parse_pagination(hdr_children)
-
           {:ok,
            %GroupHeader{
              message_id: message_id,
              created_at: created_at,
-             pagination: pagination
+             message_recipient: parse_message_recipient(hdr_children),
+             pagination: parse_pagination(hdr_children)
            }}
         end
+    end
+  end
+
+  defp parse_message_recipient(children) do
+    case find_child(children, "MsgRcpt") do
+      nil ->
+        nil
+
+      {_, _, rcpt_ch} ->
+        id =
+          case find_child(rcpt_ch, "Id") do
+            nil -> nil
+            {_, _, id_ch} -> get_nested_text(id_ch, ["OrgId", "Othr", "Id"]) || get_nested_text(id_ch, ["PrvtId", "Othr", "Id"])
+          end
+
+        %{name: get_text(rcpt_ch, "Nm"), id: id}
     end
   end
 
@@ -160,10 +175,12 @@ defmodule ISO20022.Camt053.Parser do
        %Statement{
          id: id,
          electronic_seq_number: get_integer(children, "ElctrncSeqNb"),
+         legal_seq_number: get_integer(children, "LglSeqNb"),
          created_at: get_datetime(children, "CreDtTm"),
          from_to_date: parse_from_to_date(children),
          account: account,
          balances: balances,
+         transactions_summary: parse_transactions_summary(children),
          entries: entries
        }}
     end
@@ -179,6 +196,47 @@ defmodule ISO20022.Camt053.Parser do
           from: get_datetime(dt_children, "FrDtTm"),
           to: get_datetime(dt_children, "ToDtTm")
         }
+    end
+  end
+
+  defp parse_transactions_summary(children) do
+    case find_child(children, "TxsSummry") do
+      nil ->
+        nil
+
+      {_, _, smry_ch} ->
+        %{
+          total_entries: parse_entry_count_block(smry_ch, "TtlNtries", :with_cdt_dbt),
+          total_credit_entries: parse_entry_count_block(smry_ch, "TtlCdtNtries", :without_cdt_dbt),
+          total_debit_entries: parse_entry_count_block(smry_ch, "TtlDbtNtries", :without_cdt_dbt)
+        }
+    end
+  end
+
+  defp parse_entry_count_block(children, tag, mode) do
+    case find_child(children, tag) do
+      nil ->
+        nil
+
+      {_, _, block_ch} ->
+        base = %{
+          count: get_integer(block_ch, "NbOfNtries"),
+          sum: case get_text(block_ch, "Sum") do
+            nil -> nil
+            v -> parse_decimal(v)
+          end
+        }
+
+        if mode == :with_cdt_dbt do
+          net = case get_text(block_ch, "TtlNetNtryAmt") do
+            nil -> nil
+            v -> parse_decimal(v)
+          end
+          cdt_dbt = parse_cdt_dbt_optional(block_ch)
+          Map.merge(base, %{net_entry_amount: net, credit_debit: cdt_dbt})
+        else
+          base
+        end
     end
   end
 
@@ -198,10 +256,20 @@ defmodule ISO20022.Camt053.Parser do
             {_, _, ch} -> ch
           end
 
-        svcr_bic =
+        {svcr_bic, svcr_name} =
           case find_child(acct_children, "Svcr") do
+            nil -> {nil, nil}
+            {_, _, svcr_ch} ->
+              bic = get_nested_text(svcr_ch, ["FinInstnId", "BIC"]) || get_nested_text(svcr_ch, ["FinInstnId", "BICFI"])
+              nm = get_nested_text(svcr_ch, ["FinInstnId", "Nm"])
+              {bic, nm}
+          end
+
+        acct_type =
+          case find_child(acct_children, "Tp") do
             nil -> nil
-            {_, _, svcr_ch} -> get_nested_text(svcr_ch, ["FinInstnId", "BIC"])
+            {_, _, tp_ch} ->
+              get_nested_text(tp_ch, ["Cd"]) || get_text(tp_ch, "Prtry")
           end
 
         {:ok,
@@ -209,8 +277,10 @@ defmodule ISO20022.Camt053.Parser do
            iban: get_text(id_children, "IBAN"),
            other_id: get_nested_text(id_children, ["Othr", "Id"]),
            other_scheme: get_nested_text(id_children, ["Othr", "SchmeNm", "Cd"]),
+           type: acct_type,
            currency: get_text(acct_children, "Ccy"),
            servicer_bic: svcr_bic,
+           servicer_name: svcr_name,
            name: get_text(acct_children, "Nm")
          }}
     end
@@ -450,7 +520,14 @@ defmodule ISO20022.Camt053.Parser do
   # ---------------------------------------------------------------------------
 
   defp parse_transaction_details(children) do
-    {amount, currency} = parse_amount_optional(children, "Amt")
+    # Amount may be a bare <Amt> or nested under <AmtDtls><TxAmt><Amt>
+    # (GS and some other banks use AmtDtls). Prefer TxAmt (transaction amount
+    # as booked) over InstdAmt (original instructed amount).
+    {amount, currency} =
+      case parse_amount_optional(children, "Amt") do
+        {nil, _} -> parse_amt_details(children)
+        result -> result
+      end
 
     %TransactionDetails{
       refs: parse_tx_refs(children),
@@ -460,8 +537,35 @@ defmodule ISO20022.Camt053.Parser do
       related_parties: parse_related_parties(children),
       related_agents: parse_related_agents(children),
       remittance_info: parse_remittance_info(children),
-      purpose: get_nested_text(children, ["Purp", "Cd"])
+      purpose: get_nested_text(children, ["Purp", "Cd"]),
+      additional_tx_info: get_text(children, "AddtlTxInf")
     }
+  end
+
+  # <AmtDtls> wraps amount sub-elements; each sub-element (<TxAmt>, <InstdAmt>, …)
+  # itself contains a bare <Amt Ccy="…">value</Amt>. Prefer TxAmt (the amount as
+  # actually booked), falling back to InstdAmt.
+  defp parse_amt_details(children) do
+    case find_child(children, "AmtDtls") do
+      nil ->
+        {nil, nil}
+
+      {_, _, details_ch} ->
+        extract_inner_amt(details_ch, "TxAmt") ||
+          extract_inner_amt(details_ch, "InstdAmt") ||
+          {nil, nil}
+    end
+  end
+
+  defp extract_inner_amt(children, wrapper_tag) do
+    case find_child(children, wrapper_tag) do
+      nil -> nil
+      {_, _, wrapper_ch} ->
+        case parse_amount_optional(wrapper_ch, "Amt") do
+          {nil, _} -> nil
+          result -> result
+        end
+    end
   end
 
   defp parse_tx_refs(children) do

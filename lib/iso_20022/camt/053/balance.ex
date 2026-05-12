@@ -21,6 +21,7 @@ defmodule ISO20022.Camt053.Balance do
 
   @type balance_type ::
           :opening_booked
+          | :opening_available
           | :closing_booked
           | :closing_available
           | :interim_booked
@@ -45,6 +46,7 @@ defmodule ISO20022.Camt053.Balance do
   """
   @spec parse_type(String.t()) :: balance_type()
   def parse_type("OPBD"), do: :opening_booked
+  def parse_type("OPAV"), do: :opening_available
   def parse_type("CLBD"), do: :closing_booked
   def parse_type("CLAV"), do: :closing_available
   def parse_type("ITBD"), do: :interim_booked

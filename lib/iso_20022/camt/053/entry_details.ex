@@ -3,7 +3,7 @@ defmodule ISO20022.Camt053.EntryDetails do
   Optional transaction-level detail block from `<NtryDtls>`.
 
   An entry may carry multiple `EntryDetails` (rare) and each may carry multiple
-  `TransactionDetails` — this is the standard way banks represent batch payments
+  `TransactionDetails`. This is the standard way banks represent batch payments
   where one entry covers many underlying transactions.
 
   `batch` is present when `<Btch>` is included, indicating this is a grouped entry.

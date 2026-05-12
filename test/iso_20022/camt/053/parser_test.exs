@@ -19,7 +19,7 @@ defmodule ISO20022.Camt053.ParserTest do
   defp fixture(name), do: File.read!(Path.join(@fixtures, name))
 
   # ---------------------------------------------------------------------------
-  # v02 fixture — two statements, simple entries
+  # v02 fixture: two statements, simple entries
   # ---------------------------------------------------------------------------
 
   describe "camt.053.001.02 / two-statement document" do
@@ -52,13 +52,13 @@ defmodule ISO20022.Camt053.ParserTest do
       assert %{from: %DateTime{}, to: %DateTime{}} = stmt.from_to_date
     end
 
-    test "first statement account — IBAN", %{doc: doc} do
+    test "first statement account (IBAN)", %{doc: doc} do
       acct = Enum.at(doc.statements, 0).account
       assert %Account{iban: "GB29NWBK60161331926819", currency: "GBP", servicer_bic: "NWBKGB2L"} = acct
       assert is_nil(acct.other_id)
     end
 
-    test "second statement account — other ID", %{doc: doc} do
+    test "second statement account (other ID)", %{doc: doc} do
       acct = Enum.at(doc.statements, 1).account
       assert acct.iban == nil
       assert acct.other_id == "00012345678"
@@ -124,7 +124,7 @@ defmodule ISO20022.Camt053.ParserTest do
   end
 
   # ---------------------------------------------------------------------------
-  # v08 fixture — pagination, TxDtls with UETR, structured remittance
+  # v08 fixture: pagination, TxDtls with UETR, structured remittance
   # ---------------------------------------------------------------------------
 
   describe "camt.053.001.08 / entry details and pagination" do
@@ -158,7 +158,7 @@ defmodule ISO20022.Camt053.ParserTest do
       assert length(details.transaction_details) == 1
     end
 
-    test "TxDtls refs — UETR and end-to-end ID", %{doc: doc} do
+    test "TxDtls refs: UETR and end-to-end ID", %{doc: doc} do
       tx =
         doc.statements
         |> Enum.at(0)
@@ -206,7 +206,7 @@ defmodule ISO20022.Camt053.ParserTest do
   end
 
   # ---------------------------------------------------------------------------
-  # Batch fixture — one entry with 3 TxDtls, Btch block
+  # Batch fixture: one entry with 3 TxDtls, Btch block
   # ---------------------------------------------------------------------------
 
   describe "batch entry with multiple TransactionDetails" do

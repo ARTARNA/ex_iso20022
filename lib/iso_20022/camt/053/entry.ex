@@ -3,7 +3,7 @@ defmodule ISO20022.Camt053.Entry do
   A single booked transaction entry from `<Ntry>`.
 
   `amount` is always positive. Direction is conveyed by `credit_debit`.
-  `reversal` being `true` indicates this entry cancels a previously booked entry —
+  `reversal` being `true` indicates this entry cancels a previously booked entry;
   the `credit_debit` indicator already reflects the net effect of the reversal.
   """
 
