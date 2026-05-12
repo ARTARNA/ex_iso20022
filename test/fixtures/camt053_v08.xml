@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <BkToCstmrStmt>
+    <GrpHdr>
+      <MsgId>STMT-20240201-0001</MsgId>
+      <CreDtTm>2024-02-01T06:00:00Z</CreDtTm>
+      <MsgPgntn>
+        <PgNb>1</PgNb>
+        <LastPgInd>true</LastPgInd>
+      </MsgPgntn>
+    </GrpHdr>
+    <Stmt>
+      <Id>ACCT-STMT-2024-032</Id>
+      <ElctrncSeqNb>32</ElctrncSeqNb>
+      <CreDtTm>2024-02-01T06:00:00Z</CreDtTm>
+      <FrToDt>
+        <FrDtTm>2024-01-31T00:00:00Z</FrDtTm>
+        <ToDtTm>2024-01-31T23:59:59Z</ToDtTm>
+      </FrToDt>
+      <Acct>
+        <Id>
+          <IBAN>DE89370400440532013000</IBAN>
+        </Id>
+        <Ccy>EUR</Ccy>
+        <Nm>Acme GmbH Operations Account</Nm>
+        <Svcr>
+          <FinInstnId>
+            <BIC>COBADEFFXXX</BIC>
+            <Nm>Commerzbank AG</Nm>
+          </FinInstnId>
+        </Svcr>
+      </Acct>
+      <Bal>
+        <Tp>
+          <CdOrPrtry>
+            <Cd>OPBD</Cd>
+          </CdOrPrtry>
+        </Tp>
+        <Amt Ccy="EUR">250000.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt>
+          <Dt>2024-01-31</Dt>
+        </Dt>
+      </Bal>
+      <Bal>
+        <Tp>
+          <CdOrPrtry>
+            <Cd>CLBD</Cd>
+          </CdOrPrtry>
+        </Tp>
+        <Amt Ccy="EUR">311250.75</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt>
+          <Dt>2024-01-31</Dt>
+        </Dt>
+      </Bal>
+      <Bal>
+        <Tp>
+          <CdOrPrtry>
+            <Cd>CLAV</Cd>
+          </CdOrPrtry>
+        </Tp>
+        <Amt Ccy="EUR">311250.75</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt>
+          <Dt>2024-01-31</Dt>
+        </Dt>
+      </Bal>
+      <!-- Simple credit entry with full TxDtls -->
+      <Ntry>
+        <NtryRef>NTRY-2024-0131-001</NtryRef>
+        <Amt Ccy="EUR">65000.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts>BOOK</Sts>
+        <BookgDt>
+          <Dt>2024-01-31</Dt>
+        </BookgDt>
+        <ValDt>
+          <Dt>2024-01-31</Dt>
+        </ValDt>
+        <AcctSvcrRef>COBADE-20240131-9901</AcctSvcrRef>
+        <BkTxCd>
+          <Domn>
+            <Cd>PMNT</Cd>
+            <Fmly>
+              <Cd>RCDT</Cd>
+              <SubFmlyCd>XBCT</SubFmlyCd>
+            </Fmly>
+          </Domn>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs>
+              <MsgId>PAIN001-20240130-7788</MsgId>
+              <EndToEndId>E2E-INV-2024-0042</EndToEndId>
+              <UETR>a26328e4-1c6a-4e9a-b8e1-2c7f3d9a0b1e</UETR>
+            </Refs>
+            <Amt Ccy="EUR">65000.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RltdPties>
+              <Dbtr>
+                <Nm>Widget Suppliers Ltd</Nm>
+              </Dbtr>
+              <DbtrAcct>
+                <Id>
+                  <IBAN>GB29NWBK60161331926819</IBAN>
+                </Id>
+              </DbtrAcct>
+              <Cdtr>
+                <Nm>Acme GmbH</Nm>
+              </Cdtr>
+              <CdtrAcct>
+                <Id>
+                  <IBAN>DE89370400440532013000</IBAN>
+                </Id>
+              </CdtrAcct>
+            </RltdPties>
+            <RltdAgts>
+              <DbtrAgt>
+                <FinInstnId>
+                  <BIC>NWBKGB2L</BIC>
+                </FinInstnId>
+              </DbtrAgt>
+              <CdtrAgt>
+                <FinInstnId>
+                  <BIC>COBADEFFXXX</BIC>
+                </FinInstnId>
+              </CdtrAgt>
+            </RltdAgts>
+            <RmtInf>
+              <Ustrd>Invoice INV-2024-0042 payment</Ustrd>
+            </RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>Incoming wire transfer</AddtlNtryInf>
+      </Ntry>
+      <!-- Reversal entry -->
+      <Ntry>
+        <NtryRef>NTRY-2024-0131-002</NtryRef>
+        <Amt Ccy="EUR">3750.25</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts>BOOK</Sts>
+        <BookgDt>
+          <Dt>2024-01-31</Dt>
+        </BookgDt>
+        <ValDt>
+          <Dt>2024-02-01</Dt>
+        </ValDt>
+        <BkTxCd>
+          <Domn>
+            <Cd>PMNT</Cd>
+            <Fmly>
+              <Cd>ICDT</Cd>
+              <SubFmlyCd>ESCT</SubFmlyCd>
+            </Fmly>
+          </Domn>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs>
+              <EndToEndId>E2E-PAY-2024-0099</EndToEndId>
+              <UETR>b37439f5-2d7b-5f0b-c9f2-3d8e4e0b2f2f</UETR>
+            </Refs>
+            <Amt Ccy="EUR">3750.25</Amt>
+            <CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties>
+              <Cdtr>
+                <Nm>Office Supplies Co</Nm>
+              </Cdtr>
+              <CdtrAcct>
+                <Id>
+                  <IBAN>NL91ABNA0417164300</IBAN>
+                </Id>
+              </CdtrAcct>
+            </RltdPties>
+            <RmtInf>
+              <Strd>
+                <CdtrRefInf>
+                  <Tp>
+                    <CdOrPrtry>
+                      <Cd>SCOR</Cd>
+                    </CdOrPrtry>
+                  </Tp>
+                  <Ref>RF18539007547034</Ref>
+                </CdtrRefInf>
+              </Strd>
+            </RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

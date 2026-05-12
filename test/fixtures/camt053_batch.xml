@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- camt.053 example with a batch entry carrying multiple TxDtls blocks.
+     Scenario: a single payroll batch of 3 payments arrives as one entry. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08">
+  <BkToCstmrStmt>
+    <GrpHdr>
+      <MsgId>PAYROLL-STMT-20240331</MsgId>
+      <CreDtTm>2024-03-31T22:00:00Z</CreDtTm>
+    </GrpHdr>
+    <Stmt>
+      <Id>PAYROLL-ACCT-STMT-Q1</Id>
+      <Acct>
+        <Id>
+          <IBAN>FR7614508059500203994736235</IBAN>
+        </Id>
+        <Ccy>EUR</Ccy>
+        <Svcr>
+          <FinInstnId>
+            <BIC>BNPAFRPPXXX</BIC>
+          </FinInstnId>
+        </Svcr>
+      </Acct>
+      <Bal>
+        <Tp>
+          <CdOrPrtry>
+            <Cd>OPBD</Cd>
+          </CdOrPrtry>
+        </Tp>
+        <Amt Ccy="EUR">100000.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt>
+          <Dt>2024-03-31</Dt>
+        </Dt>
+      </Bal>
+      <Bal>
+        <Tp>
+          <CdOrPrtry>
+            <Cd>CLBD</Cd>
+          </CdOrPrtry>
+        </Tp>
+        <Amt Ccy="EUR">87500.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt>
+          <Dt>2024-03-31</Dt>
+        </Dt>
+      </Bal>
+      <!-- Single batch debit entry covering 3 salary payments -->
+      <Ntry>
+        <NtryRef>PAYROLL-BATCH-20240331</NtryRef>
+        <Amt Ccy="EUR">12500.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts>BOOK</Sts>
+        <BookgDt>
+          <Dt>2024-03-31</Dt>
+        </BookgDt>
+        <ValDt>
+          <Dt>2024-03-31</Dt>
+        </ValDt>
+        <BkTxCd>
+          <Domn>
+            <Cd>PMNT</Cd>
+            <Fmly>
+              <Cd>ICDT</Cd>
+              <SubFmlyCd>SALA</SubFmlyCd>
+            </Fmly>
+          </Domn>
+        </BkTxCd>
+        <NtryDtls>
+          <Btch>
+            <MsgId>PAIN001-PAYROLL-20240331</MsgId>
+            <PmtInfId>PAYROLL-MARCH-2024</PmtInfId>
+            <NbOfTxs>3</NbOfTxs>
+          </Btch>
+          <!-- Employee 1 -->
+          <TxDtls>
+            <Refs>
+              <EndToEndId>SALARY-EMP001-202403</EndToEndId>
+              <UETR>c48540g6-3e8c-6g1c-d0g3-4e9f5f1c3g3g</UETR>
+            </Refs>
+            <Amt Ccy="EUR">5000.00</Amt>
+            <CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties>
+              <Cdtr>
+                <Nm>Alice Martin</Nm>
+              </Cdtr>
+              <CdtrAcct>
+                <Id>
+                  <IBAN>DE89370400440532013001</IBAN>
+                </Id>
+              </CdtrAcct>
+            </RltdPties>
+            <RmtInf>
+              <Ustrd>Salary March 2024 EMP001</Ustrd>
+            </RmtInf>
+          </TxDtls>
+          <!-- Employee 2 -->
+          <TxDtls>
+            <Refs>
+              <EndToEndId>SALARY-EMP002-202403</EndToEndId>
+              <UETR>d59651h7-4f9d-7h2d-e1h4-5f0g6g2d4h4h</UETR>
+            </Refs>
+            <Amt Ccy="EUR">4500.00</Amt>
+            <CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties>
+              <Cdtr>
+                <Nm>Bob Dupont</Nm>
+              </Cdtr>
+              <CdtrAcct>
+                <Id>
+                  <IBAN>DE89370400440532013002</IBAN>
+                </Id>
+              </CdtrAcct>
+            </RltdPties>
+            <RmtInf>
+              <Ustrd>Salary March 2024 EMP002</Ustrd>
+            </RmtInf>
+          </TxDtls>
+          <!-- Employee 3 -->
+          <TxDtls>
+            <Refs>
+              <EndToEndId>SALARY-EMP003-202403</EndToEndId>
+              <UETR>e60762i8-5g0e-8i3e-f2i5-6g1h7h3e5i5i</UETR>
+            </Refs>
+            <Amt Ccy="EUR">3000.00</Amt>
+            <CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties>
+              <Cdtr>
+                <Nm>Carol Lambert</Nm>
+              </Cdtr>
+              <CdtrAcct>
+                <Id>
+                  <IBAN>DE89370400440532013003</IBAN>
+                </Id>
+              </CdtrAcct>
+            </RltdPties>
+            <RmtInf>
+              <Ustrd>Salary March 2024 EMP003</Ustrd>
+            </RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>Monthly payroll March 2024</AddtlNtryInf>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>
